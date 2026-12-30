@@ -7,10 +7,12 @@ from sphinxify import process_doc
     "source, expected",
     [
         ("@return -1 if missing.", "-1 if missing."),
-        (r"\returns: +1 on success.", "+1 on success."),
-        ("@returns {@code -1} if missing.", "``-1`` if missing."),
+        (r"\returns +1 on success.", "+1 on success."),
+        ("@return {@code -1} if missing.", "``-1`` if missing."),
         (r"\return (x, y)", "(x, y)"),
         ("@return\n-1 if missing.", "-1 if missing."),
+        # Zstandard's lib/zdict.h uses @return: in ZDICT_trainFromBuffer.
+        ("@return: size of dictionary", "size of dictionary"),
     ],
 )
 def test_return_description(source, expected):
