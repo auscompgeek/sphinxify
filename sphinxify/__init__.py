@@ -15,6 +15,15 @@ from ._codeblocks import (
 
 __version__ = "0.14"
 
+_PARAM = re.compile(r"[\\@]param\W+(\w+)\W*")
+# Doxygen allows either order, with an optional comma or whitespace
+# between "in" and "out". Match this before the more permissive _PARAM.
+_DIRECTED_PARAM = re.compile(
+    r"[\\@]param\s*\[\s*"
+    r"(?:in|out|in\s*(?:,\s*)?out|out\s*(?:,\s*)?in)"
+    r"\s*\]\s*(\w+|-):?\s*"
+)
+
 
 def trim_lines(lines: List[str]) -> List[str]:
     return "\n".join(lines).strip().split("\n")
@@ -167,9 +176,9 @@ class Doc:
             else:
                 line = line.replace("<p>", "").replace("<br>", "\n")
 
-                p = re.search(r"^[\\@]param\W+(\w+)", line)
+                p = _DIRECTED_PARAM.match(line) or _PARAM.match(line)
                 if p:
-                    line = re.sub(r"^[\\@]param\W+\w+(\W+)?", "", line)
+                    line = line[p.end() :]
                     param_name = p.group(1)
                     current_lines = []
                     in_block = False
