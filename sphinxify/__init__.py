@@ -167,9 +167,14 @@ class Doc:
             else:
                 line = line.replace("<p>", "").replace("<br>", "\n")
 
-                p = re.search(r"^[\\@]param\W+(\w+)", line)
+                # Doxygen may put a direction between the command and the name.
+                p = re.match(
+                    r"[\\@]param(?:\s*\[\s*(?:in|out|in\s*,\s*out)\s*\])?"
+                    r"\W+(\w+)\W*",
+                    line,
+                )
                 if p:
-                    line = re.sub(r"^[\\@]param\W+\w+(\W+)?", "", line)
+                    line = line[p.end() :]
                     param_name = p.group(1)
                     current_lines = []
                     in_block = False
