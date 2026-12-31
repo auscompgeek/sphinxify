@@ -175,9 +175,9 @@ class Doc:
                     in_block = False
                     param_sections.append((param_name, current_lines))
                 else:
-                    r = re.search(r"^[\\@]returns?\W*", line)
-                    if r:
-                        line = re.sub(r"^[\\@]returns?\W*", "", line)
+                    return_tag = re.match(r"[\\@]returns?\b:?\s*", line)
+                    if return_tag:
+                        line = line[return_tag.end() :]
                         current_lines = returns
                         in_block = False
 
